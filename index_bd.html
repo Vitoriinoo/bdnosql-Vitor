@@ -1,0 +1,107 @@
+<html>
+<head>
+    <title>MG Sports - Produtos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <style>
+        
+        .card-img-top-custom {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-bottom: 1px solid #ddd;
+            
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container my-5">
+        <div class="p-5 mb-4 bg-light rounded-3">
+            <div class="container-fluid py-5">
+                <h1 class="display-5 fw-bold">Loja MG Sports</h1>
+                <p class="col-md-8 fs-4">Promoção de Fim de Ano!</p>
+            </div>
+        </div>
+        <div class="row text-center" id="product-container">
+            <p id="loading-message">Conectando ao Firebase...</p>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+    <script>
+       
+        const firebaseConfig = {
+            apiKey: "AIzaSyBuiwwA2LRmcccYSg5ykW8Hp8waRvcwNHU",
+            authDomain: "mgsports-58e9d.firebaseapp.com",
+            databaseURL: "https://mgsports-58e9d-default-rtdb.firebaseio.com",
+            projectId: "mgsports-58e9d",
+            storageBucket: "mgsports-58e9d.firebasestorage.app",
+            messagingSenderId: "1001602668795",
+            appId: "1:1001602668795:web:dd436a1ac3c6258202f85e",
+            measurementId: "G-4JFFELKMNC"
+        };
+
+        const productContainer = document.getElementById('product-container');
+
+        
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        async function loadProducts() {
+            
+            const productRef = database.ref('produtos');
+
+            
+            const loadingMessage = document.getElementById('loading-message');
+            if (loadingMessage) {
+                loadingMessage.remove();
+            }
+
+            try {
+               
+                const snapshot = await productRef.get(); 
+
+                if (snapshot.exists()) {
+                    const products = snapshot.val();
+       
+                    Object.values(products).forEach(product => {
+                        
+                        const nome = product.nome || "Produto Sem Nome";
+                        const descricao = product.descricao || "Sem Descrição";
+                        const marca = product.marca || "Marca Não Informada"; 
+                        const foto = product.foto || 'https://via.placeholder.com/200x200?text=Sem+Imagem';
+
+                       
+                        const cardHtml = `
+                            <div class="col-md-4 mb-4">
+                                <div class="card shadow-sm">
+                                    <img src="${foto}" class="card-img-top-custom" alt="${nome}">
+                                    <div class="card-body">
+                                        <h5 class="card-title">${nome}</h5>
+                                        <p class="card-text">${descricao}</p>
+                                        <p class="card-text text-muted small">${marca}</p>
+                                        <a href="#" class="btn btn-primary">Ver Detalhes</a>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        productContainer.innerHTML += cardHtml;
+                    });
+                } else {
+                    
+                    productContainer.innerHTML = '<p class="text-warning">Não há produtos cadastrados.</p>';
+                }
+            } catch (error) {
+                console.error('Erro ao carregar produtos:', error);
+                productContainer.innerHTML = '<p class="text-danger">Erro ao Conectar ou Carregar Produtos!</p>';
+            }
+        }
+        loadProducts();
+    </script>
+  <footer> Vitor Barbosa Vitorino - 3ºDS - 17/11/2025 </footer>
+</body>
+</html>
+
+
